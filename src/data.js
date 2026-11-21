@@ -5,6 +5,8 @@
 
 export const profile = {
   name: 'Abhay',
+  location: '', // City to display in the header.
+  timeZone: '', // IANA time zone for this city. Blank uses the visitor's clock.
   email: 'hello@yourdomain.com', // TODO: your email
   character: '/images/character.png',
 }
