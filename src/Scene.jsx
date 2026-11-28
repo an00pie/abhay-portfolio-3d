@@ -32,7 +32,28 @@ export default function Scene({work,panel,position,onReady,onFail,hit}) {
     const uniforms={assemble:{value:0},scatter:{value:0},dpr:{value:dpr},clock:{value:0},aspect:{value:1},cursor:{value:new T.Vector2(20,20)}}
     const geom=new T.BufferGeometry(),mat=new T.ShaderMaterial({uniforms,vertexShader:vert,fragmentShader:frag,vertexColors:true,transparent:true,depthWrite:false})
     const points=new T.Points(geom,mat)
-    const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+    const getFov = aspect => {
+      if (aspect < 1.15) {
+        const targetHalfWidth = 1.75
+        const halfFovRad = Math.atan(targetHalfWidth / (4 * Math.max(0.38, aspect)))
+        return Math.min(88, Math.max(42, 2 * halfFovRad * (180 / Math.PI)))
+      }
+      return 42
+    }
+    const updateLayout = () => {
+      const isMobile = camera.aspect < 0.85
+      points.position.y = isMobile ? 0.38 : 0
+      points.position.x = isMobile ? 0.10 : 0
+    }
+    const resize=()=>{
+      const w=host.clientWidth,h=host.clientHeight
+      renderer.setSize(w,h)
+      camera.aspect=w/h
+      camera.fov=getFov(camera.aspect)
+      camera.updateProjectionMatrix()
+      uniforms.aspect.value=camera.aspect
+      updateLayout()
+    }
     const obs=new ResizeObserver(resize);obs.observe(host);resize()
     let alive=true, raf, start=performance.now(),last=start,loaded=false
     const pic=new Image()
@@ -60,12 +81,20 @@ export default function Scene({work,panel,position,onReady,onFail,hit}) {
     const path=[],target=new T.Vector2(20,20)
     const move=e=>{
       if(live.current.work||live.current.panel)return
-      const hh=4*Math.tan(21*Math.PI/180)
-      target.set((2*e.clientX/host.clientWidth-1)*hh*camera.aspect,(1-2*e.clientY/host.clientHeight)*hh)
-      path.push([e.clientX,e.clientY,performance.now()]);if(path.length>120)path.shift()
+      const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX)
+      const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY)
+      if (clientX == null || clientY == null) return
+      const vFovRad = (camera.fov * Math.PI) / 360
+      const hh = camera.position.z * Math.tan(vFovRad)
+      target.set(
+        (2 * clientX / host.clientWidth - 1) * hh * camera.aspect - points.position.x,
+        (1 - 2 * clientY / host.clientHeight) * hh - points.position.y
+      )
+      path.push([clientX, clientY, performance.now()]);if(path.length>120)path.shift()
     }
     const leave=()=>target.set(20,20)
-    window.addEventListener('pointermove',move);document.addEventListener('pointerleave',leave)
+    window.addEventListener('pointermove',move);window.addEventListener('touchmove',move,{passive:true})
+    document.addEventListener('pointerleave',leave)
     const gallery=createGallery(scene),lost=e=>{e.preventDefault();onFail()}
     renderer.domElement.addEventListener('webglcontextlost',lost)
     const draw=now=>{
@@ -85,7 +114,7 @@ export default function Scene({work,panel,position,onReady,onFail,hit}) {
       if(!live.current.work&&!live.current.panel)for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i];ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle=`rgba(255,255,255,${.67*Math.max(0,1-(now-a[2])/800)})`;ctx.lineWidth=.8;ctx.stroke()}
     }
     raf=requestAnimationFrame(draw)
-    return ()=>{alive=false;pic.onload=pic.onerror=null;cancelAnimationFrame(raf);obs.disconnect();window.removeEventListener('pointermove',move);document.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('webglcontextlost',lost);gallery.dispose();geom.dispose();mat.dispose();renderer.dispose();host.replaceChildren()}
+    return ()=>{alive=false;pic.onload=pic.onerror=null;cancelAnimationFrame(raf);obs.disconnect();window.removeEventListener('pointermove',move);window.removeEventListener('touchmove',move);document.removeEventListener('pointerleave',leave);renderer.domElement.removeEventListener('webglcontextlost',lost);gallery.dispose();geom.dispose();mat.dispose();renderer.dispose();host.replaceChildren()}
   },[position,onReady,onFail,hit])
   return <div className="scene-host" ref={mount}/>
 }

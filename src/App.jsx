@@ -58,7 +58,7 @@ export default function App() {
   const onReady=useCallback(()=>setReady(true),[])
   const onFail=useCallback(()=>{setReady(false);setUse3d(false)},[])
   useEffect(()=>{
-    const mq=matchMedia('(min-width: 761px) and (prefers-reduced-motion: no-preference)')
+    const mq=matchMedia('(prefers-reduced-motion: no-preference)')
     const update=()=>{setReady(false);setUse3d(mq.matches)}
     update();mq.addEventListener('change',update);return ()=>mq.removeEventListener('change',update)
   },[])
@@ -97,12 +97,27 @@ export default function App() {
       const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
       animate(target.current+Math.max(-1,Math.min(1,pixels/600)))
     }
-    let touchY=null
-    const touchStart=e=>{touchY=e.touches.length===1?e.touches[0].clientY:null}
+    let touchY=null, touchX=null
+    const touchStart=e=>{
+      if(e.touches.length===1){
+        touchY=e.touches[0].clientY
+        touchX=e.touches[0].clientX
+      }
+    }
     const touchMove=e=>{
-      if(touchY===null||e.touches.length!==1)return
-      const next=e.touches[0].clientY
-      animate(target.current+(touchY-next)/320);touchY=next
+      if(touchY===null||touchX===null||e.touches.length!==1)return
+      const nextY=e.touches[0].clientY
+      const nextX=e.touches[0].clientX
+      const dy=touchY-nextY
+      const dx=touchX-nextX
+      const delta=Math.abs(dx)>Math.abs(dy)?dx:dy
+      if(Math.abs(delta)>3 && e.cancelable) e.preventDefault()
+      animate(target.current+delta/300)
+      touchY=nextY; touchX=nextX
+    }
+    const touchEnd=()=>{
+      touchY=null; touchX=null
+      if(target.current>0.5) animate(Math.round(target.current))
     }
     const key = e => {
       if (e.altKey || e.ctrlKey || e.metaKey) return
@@ -111,8 +126,8 @@ export default function App() {
       }
     }
     window.addEventListener('wheel',wheel,{passive:false}); window.addEventListener('keydown',key)
-    window.addEventListener('touchstart',touchStart,{passive:true});window.addEventListener('touchmove',touchMove,{passive:true})
-    return () => { window.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key);window.removeEventListener('touchstart',touchStart);window.removeEventListener('touchmove',touchMove) }
+    window.addEventListener('touchstart',touchStart,{passive:true});window.addEventListener('touchmove',touchMove,{passive:false});window.addEventListener('touchend',touchEnd,{passive:true})
+    return () => { window.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key);window.removeEventListener('touchstart',touchStart);window.removeEventListener('touchmove',touchMove);window.removeEventListener('touchend',touchEnd) }
   }, [view.panel,animate])
   const link=(e,work,panel,index) => { if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return; e.preventDefault();go(work,panel,index) }
   return <div ref={root} className={'portfolio '+(view.work?'in-work':'at-home')+(ready?' scene-ready':'')}>

@@ -29,18 +29,27 @@ export function createGallery(scene){
     mesh.visible=blend>.004;if(!mesh.visible)return
     mat.uniforms.alpha.value=blend
     const period=78
+    const isMobile = camera.aspect < 0.85
+    const cardScale = isMobile ? 1.32 : 1.04
+    const xSpread = isMobile ? 0.22 : 0.57
+    const yOffset = isMobile ? 0.35 : 0
+    const spreadW = isMobile ? 18 : 30
+    const spreadH = isMobile ? 14 : 19
     seeds.forEach(([a,b,k,s],i)=>{
       const depth=((k*period-flight*4)%period+period)%period
-      write(i,(a-.5)*30+Math.sin(time*.16+i)*.18,(b-.5)*19,-depth-2-(1-blend)*22,.08+s*.38,i%n)
+      write(i,(a-.5)*spreadW+Math.sin(time*.16+i)*.18,(b-.5)*spreadH,-depth-2-(1-blend)*22,.08+s*.38,i%n)
     })
     for(let id=0;id<n;id++){
       const d=id-flight,k=id
-      const x=Math.sin(id*1.53)*.57+Math.sin(time*.28+id)*.055+Math.max(0,-d)**2*(id%2?2:-2),y=Math.cos(id*1.61)*.21
+      const x=Math.sin(id*1.53)*xSpread+Math.sin(time*.28+id)*.04*xSpread+Math.max(0,-d)**2*(id%2?2:-2)
+      const y=Math.cos(id*1.61)*.18+yOffset
       const z=-d*5.3-(flight<0?(1-blend)*9:0)
-      write(filler+id,x,y,z,1.04,k)
+      write(filler+id,x,y,z,cardScale,k)
       if(k===focus && hit){
         pt.set(x,y,z).project(camera)
-        const height=host.clientHeight*1.04/(2*Math.tan(21*Math.PI/180)*Math.max(.4,4-z))
+        const vFovRad=(camera.fov*Math.PI)/360
+        const dist=Math.max(.4,camera.position.z-z)
+        const height=host.clientHeight*cardScale/(2*Math.tan(vFovRad)*dist)
         hit.style.setProperty('--x',`${(pt.x+1)*50}%`);hit.style.setProperty('--y',`${(1-pt.y)*50}%`)
         hit.style.setProperty('--w',`${height*1.45}px`)
       }
