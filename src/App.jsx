@@ -1,8 +1,9 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { profile, projects } from './data'
-import { colors, count, number, readLocation, wrap } from './lib/portfolio'
+import { colors, count, number, readLocation } from './lib/portfolio'
 import Panels from './Panels'
 import {plate} from './lib/plates'
+import {clampTravel,destination,journey} from './lib/journey'
 const Scene=lazy(()=>import('./Scene'))
 class SceneBoundary extends Component {
   state={failed:false}
@@ -25,7 +26,33 @@ function Clock() {
 export default function App() {
   const [view, setView] = useState(readLocation)
   const [focus, setFocus] = useState(view.index)
-  const position = useRef(view.index)
+  const position = useRef(view.work ? view.index+1 : 0)
+  const target=useRef(position.current), frame=useRef(0), previous=useRef(0)
+  const root=useRef(null), active=useRef(view)
+  const sync=useCallback(t=>{
+    const s=journey(t), old=active.current
+    root.current?.style.setProperty('--journey',String(s.blend))
+    if(old.panel || (old.work===s.work && old.index===s.index))return
+    const next={work:s.work,index:s.index,panel:''}
+    active.current=next
+    setFocus(s.index);setView(next)
+    history.replaceState({portfolio:next},'',s.work?'/#work':'/#top')
+  },[])
+  const animate=useCallback(to=>{
+    target.current=clampTravel(to)
+    if(target.current===position.current && !frame.current)return
+    if(frame.current)return
+    previous.current=performance.now()
+    const tick=now=>{
+      const dt=Math.min(.08,(now-previous.current)/1000);previous.current=now
+      const diff=target.current-position.current
+      position.current=Math.abs(diff)<.001 || matchMedia('(prefers-reduced-motion: reduce)').matches ? target.current : position.current+diff*(1-Math.exp(-dt*9))
+      sync(position.current)
+      frame.current=position.current===target.current?0:requestAnimationFrame(tick)
+    }
+    frame.current=requestAnimationFrame(tick)
+  },[sync])
+  useEffect(()=>{sync(position.current);return ()=>cancelAnimationFrame(frame.current)},[sync])
   const hit = useRef(null)
   const [use3d,setUse3d]=useState(false),[ready,setReady]=useState(false)
   const onReady=useCallback(()=>setReady(true),[])
@@ -37,44 +64,58 @@ export default function App() {
   },[])
   const opener = useRef(null)
   const project = projects[focus]
-  const go = useCallback((work, panel = '', index = wrap(Math.round(position.current)), replace = false) => {
+  const go = useCallback((work, panel = '', index = journey(position.current).index, replace = false) => {
     const url = panel === 'project' ? `/work/${projects[index].id}` : `/${panel ? '#'+panel : work ? '#work' : '#top'}`
     const state = { work, panel, index }
-    if(!replace && location.hash==='#work') history.replaceState({portfolio:{work:true,index:wrap(Math.round(position.current))}},'')
+    if(!replace && location.hash==='#work') history.replaceState({portfolio:{work:true,index:journey(position.current).index}},'')
     if (panel && !document.querySelector('dialog[open]')) opener.current = document.activeElement
     history[replace ? 'replaceState' : 'pushState']({portfolio: state}, '', url)
-    position.current += wrap(index - Math.round(position.current) + Math.floor(count/2)) - Math.floor(count/2)
-    setFocus(index); setView(state)
-  }, [])
+    if(panel){
+      cancelAnimationFrame(frame.current);frame.current=0;target.current=position.current
+      active.current=state;setFocus(index);setView(state)
+    }else{
+      const current=journey(position.current)
+      active.current={work:current.work,index:current.index,panel:''}
+      setFocus(current.index);setView(active.current)
+      animate(destination(work,index))
+    }
+  }, [animate])
   const close = () => go(view.work, '', focus, true)
   const step = useCallback(delta => {
-    position.current += delta
-    setFocus(wrap(Math.round(position.current)))
-  }, [])
+    animate(Math.round(target.current)+delta)
+  }, [animate])
   useEffect(() => {
-    const pop = () => { const v = readLocation(); position.current = v.index; setFocus(v.index); setView(v) }
+    const pop = () => { const v = readLocation();cancelAnimationFrame(frame.current);frame.current=0;position.current=target.current=v.work?v.index+1:0;active.current=v;sync(position.current);setFocus(v.index);setView(v) }
     window.addEventListener('popstate',pop); window.addEventListener('hashchange',pop)
     return () => { window.removeEventListener('popstate',pop); window.removeEventListener('hashchange',pop) }
-  }, [])
+  }, [sync])
   useEffect(() => {
     if (view.panel) return
     const wheel = e => {
       if (!e.deltaY || e.ctrlKey) return
       e.preventDefault()
-      if (!view.work) { if(e.deltaY > 0) go(true,'',0); return }
-      step(Math.max(-1,Math.min(1,e.deltaY * (e.deltaMode ? 16 : 1) / 460)))
+      const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+      animate(target.current+Math.max(-1,Math.min(1,pixels/600)))
+    }
+    let touchY=null
+    const touchStart=e=>{touchY=e.touches.length===1?e.touches[0].clientY:null}
+    const touchMove=e=>{
+      if(touchY===null||e.touches.length!==1)return
+      const next=e.touches[0].clientY
+      animate(target.current+(touchY-next)/320);touchY=next
     }
     const key = e => {
-      if (!view.work || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.altKey || e.ctrlKey || e.metaKey) return
       if (['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)) {
-        e.preventDefault(); step(['ArrowRight','ArrowDown'].includes(e.key) ? 1 : -1)
+        e.preventDefault(); animate(Math.round(target.current)+(['ArrowRight','ArrowDown'].includes(e.key) ? 1 : -1))
       }
     }
     window.addEventListener('wheel',wheel,{passive:false}); window.addEventListener('keydown',key)
-    return () => { window.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key) }
-  }, [view.work,view.panel,go,step])
+    window.addEventListener('touchstart',touchStart,{passive:true});window.addEventListener('touchmove',touchMove,{passive:true})
+    return () => { window.removeEventListener('wheel',wheel); window.removeEventListener('keydown',key);window.removeEventListener('touchstart',touchStart);window.removeEventListener('touchmove',touchMove) }
+  }, [view.panel,animate])
   const link=(e,work,panel,index) => { if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return; e.preventDefault();go(work,panel,index) }
-  return <div className={'portfolio '+(view.work?'in-work':'at-home')+(ready?' scene-ready':'')}>
+  return <div ref={root} className={'portfolio '+(view.work?'in-work':'at-home')+(ready?' scene-ready':'')}>
     <div className="world" aria-hidden="true"><img className="portrait-fallback" src="/images/portrait-cutout.webp" alt=""/>
     {use3d && <SceneBoundary onFail={onFail}><Suspense fallback={null}><Scene work={view.work} panel={view.panel} position={position} onReady={onReady} onFail={onFail} hit={hit}/></Suspense></SceneBoundary>}</div>
     <header><a className="mark" href="/#top" aria-label="Abhay — home" onClick={e=>link(e,false,'',0)}><Mark/></a>
@@ -88,9 +129,9 @@ export default function App() {
     <main>
       {!view.work ? <div className="hero-controls"><div className="hero-row"><p>I’m a 3D artist and animator working mainly in Blender. I create cinematic visuals, animations and digital experiences.</p><button className="pill" onClick={()=>go(true,'',0)}>Explore my work <b>↓</b></button></div>
       <h1 aria-label={profile.name}><svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true"><text x="0" y="170" textLength="989" lengthAdjust="spacingAndGlyphs">{profile.name}</text></svg></h1></div> : <>
-        <a ref={hit} className="focus-card" data-title="Open project" aria-label={'Open '+project.title} href={'/work/'+project.id} onClick={e=>link(e,true,'project',focus)} style={{'--card':colors[focus],'--art':`url("${project.cover||plate(focus)}")`}}/>
+        <a ref={hit} className="focus-card" data-title="Open project" aria-label={'Open '+project.title} href={'/work/'+project.id} onClick={e=>link(e,true,'project',focus)} style={{'--card':colors[focus % colors.length],'--art':`url("${project.cover||plate(focus)}")`}}/>
         <div className="work-bar"><div className="caption"><em>{number(focus)}</em><div><h1>{project.title}</h1><small>{project.tag}</small></div></div>
-          <div className="browse"><button aria-label="Previous project" onClick={()=>step(-1)}>←</button><small>{focus+1} of {count} works</small><button aria-label="Next project" onClick={()=>step(1)}>→</button><button className="pill" onClick={()=>go(false,'',0)}>Back to home</button></div></div>
+          <div className="browse"><button aria-label={focus===0?'Zoom out to portrait':'Previous project'} onClick={()=>step(-1)}>←</button><small>{focus+1} of {count} works</small><button aria-label="Next project" disabled={focus===count-1} onClick={()=>step(1)}>→</button><button className="pill" onClick={()=>go(false,'',0)}>Back to home</button></div></div>
       </>}
     </main>
     {view.panel && <Panels panel={view.panel} project={project} onClose={close} onSelect={i=>go(true,'',i)} onNav={p=>go(view.work,p,focus,true)} opener={opener}/>}

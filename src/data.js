@@ -1,78 +1,129 @@
 // ─────────────────────────────────────────────────────────────
-//  EDIT YOUR CONTENT HERE. Everything on the site comes from this file.
-//  Images live in /public/images (e.g. /images/work/car-1.jpg).
+//  PORTFOLIO DATA — ABHAY
+//  Projects, media, services, and profile content.
 // ─────────────────────────────────────────────────────────────
 
 export const profile = {
   name: 'Abhay',
-  location: '', // City to display in the header.
-  timeZone: '', // IANA time zone for this city. Blank uses the visitor's clock.
-  email: 'hello@yourdomain.com', // TODO: your email
+  phone: '+91 98958 83423',
+  instagram: 'abhay.hq',
+  location: '',
+  timeZone: '',
+  email: '',
   character: '/images/character.png',
 }
 
 export const socials = [
-  { label: 'Instagram', href: 'https://instagram.com/yourhandle' }, // TODO
-  { label: 'Behance', href: 'https://behance.net/yourhandle' }, // TODO
-  { label: 'YouTube', href: 'https://youtube.com/@yourhandle' }, // TODO
+  { label: 'Instagram (@abhay.hq)', href: 'https://instagram.com/abhay.hq' },
+  { label: 'WhatsApp', href: 'https://wa.me/919895883423' },
+  { label: 'YouTube', href: 'https://youtube.com/@abhay.hq' },
 ]
 
-// cover: '' shows a placeholder panel. media: [] shows empty slots in the project page.
-// media items: { type: 'image' | 'video', src: '/images/work/file.jpg' }
 export const projects = [
   {
     id: 'spider-man',
     title: 'Spider-Man Animation',
-    tag: 'Modelling · Texturing · Rigging · Animation',
-    blurb: 'A character modelling, texturing, rigging and animation project inspired by the Spider-Verse aesthetic.',
-    cover: '',
-    info: [['Role', '—'], ['Software', 'Blender'], ['Year', '—']],
-    media: [],
+    tag: 'Modelling · Rigging · 3D Animation',
+    blurb: 'A cinematic Spider-Man animation sequence inspired by the Spider-Verse visual language, featuring high-velocity skyscraper web-swinging, dynamic acrobatics, and full viewport breakdowns.',
+    cover: '/images/work/spider-man-cover.jpg',
+    info: [['Role', 'Modelling, Rigging & Animation'], ['Software', 'Blender, DaVinci Resolve'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/spider-man-1.mp4', title: 'Spider-Man 3D Animation — Cut 01' },
+      { type: 'video', src: '/media/work/spider-man-2.mp4', title: 'Spider-Man City Sequence — Cut 02' },
+      { type: 'video', src: '/media/work/spider-man-viewport.mp4', title: 'Render vs. Viewport Breakdown' },
+    ],
   },
   {
-    id: 'perfume',
-    title: 'Perfume Product Animation',
-    tag: '3D Product Animation',
-    blurb: 'A cinematic 3D product animation featuring a Davidoff perfume bottle.',
-    cover: '',
-    info: [['Role', '—'], ['Software', '—'], ['Year', '—']],
-    media: [],
+    id: 'dualsense',
+    title: 'PS5 DualSense Controller',
+    tag: '3D Product Animation · Commercial',
+    blurb: 'Commercial 3D product animation showcasing the PlayStation 5 DualSense wireless controller, featuring cinematic studio lighting, dynamic camera motion, and a clay viewport breakdown.',
+    cover: '/images/work/dualsense-cover.jpg',
+    info: [['Role', 'Lighting, Shading & Animation'], ['Software', 'Blender, DaVinci Resolve'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/dualsense-commercial.mp4', title: 'DualSense Commercial Animation' },
+      { type: 'video', src: '/media/work/dualsense-viewport.mp4', title: 'Render vs. Viewport Comparison' },
+    ],
   },
   {
-    id: 'cars',
-    title: 'Car Renders',
-    tag: 'Automotive',
-    blurb: 'Realistic automotive renders and cinematic scenes.',
-    cover: '',
-    info: [['Role', '—'], ['Software', 'Blender'], ['Year', '—']],
-    media: [],
+    id: 'iron-giant',
+    title: 'The Iron Giant',
+    tag: '3D Modelling · Environment · Animation',
+    blurb: 'Detailed 3D character model and animated scene of the legendary Iron Giant towering over an autumn pine forest under a dusky sky.',
+    cover: '/images/work/iron-giant-cover.jpg',
+    info: [['Role', 'Modelling, Environment & Animation'], ['Software', 'Blender'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/iron-giant-anim.mp4', title: 'Iron Giant 3D Scene Animation' },
+      { type: 'image', src: '/images/work/iron-giant-render.jpg', alt: 'Iron Giant 3D Model 4K Render', title: 'Iron Giant 3D Model Render' },
+    ],
   },
   {
-    id: 'loops',
-    title: 'Surreal 3D Loops',
-    tag: 'Experimental',
-    blurb: 'Experimental 3D animations exploring motion, composition and visual storytelling.',
-    cover: '',
-    info: [['Role', '—'], ['Software', 'Blender'], ['Year', '—']],
-    media: [],
+    id: 'destiny',
+    title: 'Destiny — Lyrical Animation',
+    tag: '3D Animation · Kinetic Typography',
+    blurb: 'Moody and cinematic 3D lyrical animation featuring custom character modelling, rain simulation, dynamic neon backlighting, and synced kinetic typography.',
+    cover: '/images/work/destiny-cover.jpg',
+    info: [['Role', 'Direction, 3D Animation & Motion Design'], ['Software', 'Blender, After Effects'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/destiny-anim.mp4', title: 'Destiny 3D Lyrical Animation' },
+    ],
   },
   {
-    id: 'product-viz',
-    title: 'Product Visualization',
-    tag: 'Concept Ads',
-    blurb: 'Conceptual product advertisements and 3D product animations.',
-    cover: '',
-    info: [['Role', '—'], ['Software', '—'], ['Year', '—']],
-    media: [],
+    id: 'stylized-character',
+    title: 'Stylized Low-Poly Character',
+    tag: 'Character Design · Rigging · Animation',
+    blurb: 'Original stylized low-poly character concept modelled, textured, and rigged from scratch, animated to music with expressive motion design.',
+    cover: '/images/work/stylized-char-cover.jpg',
+    info: [['Role', 'Character Modelling, Rigging & Animation'], ['Software', 'Blender'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/stylized-char-anim.mp4', title: 'Stylized Character 3D Animation' },
+      { type: 'image', src: '/images/work/stylized-char.jpg', alt: '3D Low Poly Character Stylized', title: '3D Low Poly Character' },
+      { type: 'image', src: '/images/work/stylized-char-duo.png', alt: '3D Characters Rigged & Modeled Duo Skyfall', title: 'Skyfall Character Duo' },
+    ],
   },
   {
-    id: 'environments',
-    title: 'Environment Design',
-    tag: 'Environments',
-    blurb: 'Detailed 3D environments and cinematic compositions.',
-    cover: '',
-    info: [['Role', '—'], ['Software', 'Blender'], ['Year', '—']],
-    media: [],
+    id: 'skyfall-breakdown',
+    title: 'Skyfall Animation Breakdown',
+    tag: 'Character Animation · Multi-pass Breakdown',
+    blurb: 'Multi-pass production breakdown showing Viewport wireframes, Material Preview, and Final Render of a dynamic free-fall character sequence.',
+    cover: '/images/work/skyfall-cover.jpg',
+    info: [['Role', 'Animation & Shading Breakdown'], ['Software', 'Blender, DaVinci Resolve'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/skyfall-breakdown.mp4', title: 'Multi-pass Production Breakdown' },
+    ],
+  },
+  {
+    id: 'lego',
+    title: 'LEGO Cinematic Render',
+    tag: 'Lighting · Composition · Photorealistic Render',
+    blurb: 'Photorealistic macro render of LEGO minifigures exploring miniature architecture, with cinematic depth-of-field, atmospheric dust, and anamorphic lens flares.',
+    cover: '/images/work/lego-cover.jpg',
+    info: [['Role', 'Lighting & Rendering'], ['Software', 'Blender Cycles'], ['Year', '2024']],
+    media: [
+      { type: 'image', src: '/images/work/lego-render.png', alt: 'LEGO Minifigures Cinematic 1080p Render', title: 'LEGO Cinematic Render' },
+    ],
+  },
+  {
+    id: 'motion-graphics',
+    title: 'Motion Graphics & VFX',
+    tag: 'Motion Graphics · Visual Effects · Compositing',
+    blurb: 'High-energy motion design and compositing featuring thermal inverse effects, floating embers, and kinetic visual rhythm.',
+    cover: '/images/work/motion-graphics-cover.jpg',
+    info: [['Role', 'Motion Design & Visual Effects'], ['Software', 'After Effects'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/motion-graphics.mp4', title: 'After Effects Motion Graphics Reel' },
+    ],
+  },
+  {
+    id: 'anime-2d',
+    title: '2D Anime Action Animation',
+    tag: '2D Animation · Hand-drawn · Character Action',
+    blurb: 'Frame-by-frame 2D character action animation showcasing explosive energy, dynamic smear frames, and vibrant anime-style effects.',
+    cover: '/images/work/2d-anim-cover.jpg',
+    info: [['Role', '2D Animation & Effects'], ['Software', 'Blender, After Effects'], ['Year', '2024']],
+    media: [
+      { type: 'video', src: '/media/work/2d-action-anim.mp4', title: '2D Action Animation Clip' },
+    ],
   },
 ]
 

@@ -1,6 +1,6 @@
 import {useEffect,useRef} from 'react'
 import * as T from 'three'
-import {wrap} from './lib/portfolio'
+import {journey} from './lib/journey'
 import {createGallery} from './gallery'
 
 const vert=`
@@ -19,7 +19,6 @@ void main(){
  tint=color; opacity=1.-smoothstep(.18,1.,scatter);
 }`
 const frag=`varying vec3 tint; varying float opacity;void main(){gl_FragColor=vec4(tint,opacity);}`
-const smooth=(a,b,k)=>a+(b-a)*k
 
 export default function Scene({work,panel,position,onReady,onFail,hit}) {
   const mount=useRef(null),live=useRef({})
@@ -35,7 +34,7 @@ export default function Scene({work,panel,position,onReady,onFail,hit}) {
     const points=new T.Points(geom,mat)
     const resize=()=>{const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
     const obs=new ResizeObserver(resize);obs.observe(host);resize()
-    let alive=true, raf, start=performance.now(),last=start,blend=live.current.work?1:0,loaded=false
+    let alive=true, raf, start=performance.now(),last=start,loaded=false
     const pic=new Image()
     pic.onload=()=>{
       if(!alive)return
@@ -69,19 +68,16 @@ export default function Scene({work,panel,position,onReady,onFail,hit}) {
     window.addEventListener('pointermove',move);document.addEventListener('pointerleave',leave)
     const gallery=createGallery(scene),lost=e=>{e.preventDefault();onFail()}
     renderer.domElement.addEventListener('webglcontextlost',lost)
-    let flight=position.current
     const draw=now=>{
       raf=requestAnimationFrame(draw)
       if(document.hidden)return
       const dt=Math.min(.08,(now-last)/1000);last=now
-      const ease=1-Math.exp(-dt*4.5)
-      blend=smooth(blend,live.current.work?1:0,ease)
+      const {flight,blend,index}=journey(position.current)
       uniforms.assemble.value=1-Math.pow(1-Math.min(1,Math.max(0,(now-start-320)/1490)),3)
       uniforms.scatter.value=blend;uniforms.clock.value=now/1000
       uniforms.cursor.value.lerp(target,1-Math.exp(-dt*10))
       points.visible=loaded&&blend<.999
-      flight=smooth(flight,position.current,1-Math.exp(-dt*6))
-      gallery.update(flight,blend,now*.001,wrap(Math.round(position.current)),camera,hit.current,host)
+      gallery.update(flight,blend,now*.001,index,camera,hit.current,host)
       renderer.render(scene,camera)
       if(trailCanvas.width!==host.clientWidth||trailCanvas.height!==host.clientHeight){trailCanvas.width=host.clientWidth;trailCanvas.height=host.clientHeight}
       if(path.length) ctx.clearRect(0,0,trailCanvas.width,trailCanvas.height)

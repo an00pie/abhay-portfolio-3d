@@ -12,7 +12,7 @@ export function createGallery(scene){
     const img=new Image();img.onload=()=>{if(alive){ctx.drawImage(img,(i%3)*512,Math.floor(i/3)*352,512,352);tex.needsUpdate=true}}
     img.onerror=()=>{img.onerror=null;img.src=plate(i)};img.src=p.cover||plate(i)
   })
-  const filler=360,total=filler+13,geo=new T.PlaneGeometry(1.45,1)
+   const filler=360,total=filler+n,geo=new T.PlaneGeometry(1.45,1)
   const tiles=new T.InstancedBufferAttribute(new Float32Array(total),1)
   geo.setAttribute('tile',tiles)
   const rows=Math.ceil(n/3)
@@ -28,17 +28,17 @@ export function createGallery(scene){
   return {update(flight,blend,time,focus,camera,hit,host){
     mesh.visible=blend>.004;if(!mesh.visible)return
     mat.uniforms.alpha.value=blend
-    const base=Math.round(flight),period=78
+    const period=78
     seeds.forEach(([a,b,k,s],i)=>{
       const depth=((k*period-flight*4)%period+period)%period
       write(i,(a-.5)*30+Math.sin(time*.16+i)*.18,(b-.5)*19,-depth-2-(1-blend)*22,.08+s*.38,i%n)
     })
-    for(let j=-2;j<=10;j++){
-      const id=base+j,d=id-flight,k=wrap(id)
-      const x=Math.sin(id*1.53)*.57+Math.sin(time*.28+id)*.055,y=Math.cos(id*1.61)*.21
-      const z=-d*4.1-(1-blend)*22
-      write(filler+j+2,x,y,z,1.04,k)
-      if(k===focus && Math.abs(d)<.96 && hit){
+    for(let id=0;id<n;id++){
+      const d=id-flight,k=id
+      const x=Math.sin(id*1.53)*.57+Math.sin(time*.28+id)*.055+Math.max(0,-d)**2*(id%2?2:-2),y=Math.cos(id*1.61)*.21
+      const z=-d*5.3-(flight<0?(1-blend)*9:0)
+      write(filler+id,x,y,z,1.04,k)
+      if(k===focus && hit){
         pt.set(x,y,z).project(camera)
         const height=host.clientHeight*1.04/(2*Math.tan(21*Math.PI/180)*Math.max(.4,4-z))
         hit.style.setProperty('--x',`${(pt.x+1)*50}%`);hit.style.setProperty('--y',`${(1-pt.y)*50}%`)
